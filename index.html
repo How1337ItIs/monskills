@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MONSKILLS — Monad Knowledge for AI Agents</title>
+<meta name="description" content="The missing knowledge between AI agents and production Monad. 10,000 TPS. Parallel EVM. Sub-second finality.">
+<meta property="og:title" content="MONSKILLS">
+<meta property="og:description" content="The missing knowledge between AI agents and production Monad.">
+<meta property="og:url" content="https://monskills.pages.dev">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="MONSKILLS">
+<meta name="twitter:description" content="The missing knowledge between AI agents and production Monad.">
+<style>
+:root {
+  --bg: #0a0612;
+  --bg-glow: #0d0818;
+  --fg: #d4c8e8;
+  --dim: #6b5f80;
+  --accent: #a855f7;
+  --accent-bright: #c084fc;
+  --accent-dim: #7c3aed;
+  --border: #1e1530;
+  --hover: #150e22;
+  --green: #a855f7;
+  --scanline: rgba(168, 85, 247, 0.03);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: 'SF Mono', 'Cascadia Code', 'Fira Code', 'JetBrains Mono', 'Menlo', 'Consolas', monospace;
+  font-size: 14px;
+  line-height: 1.6;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 3rem 1.5rem;
+  position: relative;
+}
+body::before {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    var(--scanline) 2px,
+    var(--scanline) 4px
+  );
+  pointer-events: none;
+  z-index: 999;
+}
+body::after {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: radial-gradient(ellipse at 50% 0%, rgba(168, 85, 247, 0.08) 0%, transparent 60%);
+  pointer-events: none;
+  z-index: -1;
+}
+a { color: var(--accent-bright); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.ascii {
+  color: var(--accent);
+  font-size: 15px;
+  line-height: 1.15;
+  white-space: pre;
+  margin-bottom: 0.75rem;
+  letter-spacing: 0.5px;
+  text-shadow: 0 0 20px rgba(168, 85, 247, 0.5), 0 0 40px rgba(168, 85, 247, 0.2);
+  animation: flicker 4s ease-in-out infinite alternate;
+}
+@keyframes flicker {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.95; }
+  52% { opacity: 1; }
+  80% { opacity: 0.97; }
+}
+
+.tagline {
+  color: var(--fg);
+  font-size: 16px;
+  margin-bottom: 0.5rem;
+}
+.sub-tagline {
+  color: var(--dim);
+  font-size: 13px;
+  margin-bottom: 1.5rem;
+}
+.sub-tagline strong {
+  color: var(--accent-bright);
+  font-weight: 600;
+}
+.cursor {
+  display: inline-block;
+  width: 8px;
+  height: 1.1em;
+  background: var(--accent);
+  vertical-align: text-bottom;
+  animation: blink 1s step-end infinite;
+  margin-left: 2px;
+}
+@keyframes blink { 50% { opacity: 0; } }
+
+.hero-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: transparent;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 15px;
+  padding: 0.5rem 1rem;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: background 0.15s, box-shadow 0.15s;
+  margin-bottom: 2.5rem;
+}
+.hero-btn:hover {
+  background: var(--hover);
+  box-shadow: 0 0 15px rgba(168, 85, 247, 0.2);
+}
+
+h2 {
+  color: var(--accent);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  margin: 2.5rem 0 1.25rem 0;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--border);
+  font-weight: 400;
+}
+
+.skill {
+  margin-bottom: 1.25rem;
+  padding: 0.6rem 0.85rem;
+  border-radius: 3px;
+  transition: background 0.1s, border-color 0.2s;
+  cursor: pointer;
+  border-left: 2px solid transparent;
+}
+.skill:hover {
+  background: var(--hover);
+  border-left-color: var(--accent-dim);
+}
+.skill-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--fg);
+}
+.skill-desc {
+  color: var(--dim);
+  font-size: 13px;
+  margin: 0.3rem 0 0.5rem 0;
+}
+.badge {
+  display: inline-block;
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  margin-left: 0.5rem;
+  vertical-align: middle;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+.badge-monad { background: rgba(168, 85, 247, 0.15); color: var(--accent-bright); border: 1px solid rgba(168, 85, 247, 0.3); }
+.badge-new { background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.3); }
+
+.copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--green);
+  font-family: inherit;
+  font-size: 12px;
+  padding: 0.3rem 0.6rem;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.copy-btn:hover {
+  border-color: var(--green);
+  background: rgba(168, 85, 247, 0.05);
+}
+.copy-btn.copied {
+  border-color: var(--green);
+  color: var(--green);
+}
+.copy-btn svg, .hero-btn svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
+
+.section-text {
+  color: var(--dim);
+  font-size: 13px;
+}
+
+.stats {
+  display: flex;
+  gap: 2rem;
+  margin: 1.5rem 0;
+  flex-wrap: wrap;
+}
+.stat {
+  text-align: center;
+}
+.stat-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--accent-bright);
+  text-shadow: 0 0 10px rgba(168, 85, 247, 0.3);
+}
+.stat-label {
+  font-size: 11px;
+  color: var(--dim);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.footer {
+  color: var(--dim);
+  font-size: 12px;
+  margin-top: 3rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+/* Modal */
+.modal-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.8);
+  backdrop-filter: blur(4px);
+  z-index: 100;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  animation: fadeIn 0.2s ease;
+}
+.modal-backdrop.open { display: flex; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.modal-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  max-width: 720px;
+  width: 100%;
+  max-height: 85vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  animation: slideUp 0.25s ease;
+  box-shadow: 0 0 40px rgba(168, 85, 247, 0.1);
+}
+@keyframes slideUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.modal-header-actions { display: flex; align-items: center; gap: 0.75rem; }
+.modal-title { color: var(--accent); font-size: 15px; font-weight: 600; }
+.modal-close {
+  background: none;
+  border: none;
+  color: var(--dim);
+  cursor: pointer;
+  padding: 0.25rem;
+  line-height: 1;
+  font-size: 20px;
+  transition: color 0.15s;
+}
+.modal-close:hover { color: var(--fg); }
+
+.modal-body {
+  padding: 1.25rem 1.5rem;
+  overflow-y: auto;
+  color: var(--fg);
+  font-size: 14px;
+  line-height: 1.65;
+}
+.modal-body h1, .modal-body h2, .modal-body h3 { color: var(--accent); margin: 1.25em 0 0.5em 0; font-weight: 600; }
+.modal-body h1 { font-size: 1.35em; }
+.modal-body h2 { font-size: 1.15em; text-transform: none; letter-spacing: normal; border: none; padding: 0; margin-top: 1.25em; }
+.modal-body h3 { font-size: 1.05em; }
+.modal-body p { margin: 0.75em 0; }
+.modal-body ul, .modal-body ol { margin: 0.75em 0; padding-left: 1.5em; }
+.modal-body li { margin: 0.35em 0; }
+.modal-body code { background: var(--hover); color: var(--accent-bright); padding: 0.15em 0.4em; border-radius: 3px; font-size: 0.92em; }
+.modal-body pre { background: var(--hover); border: 1px solid var(--border); border-radius: 3px; padding: 1rem; overflow-x: auto; margin: 1em 0; }
+.modal-body pre code { background: none; padding: 0; color: var(--fg); }
+.modal-body blockquote { border-left: 3px solid var(--accent); margin: 1em 0; padding-left: 1em; color: var(--dim); }
+.modal-body table { border-collapse: collapse; width: 100%; margin: 1em 0; font-size: 13px; }
+.modal-body th, .modal-body td { border: 1px solid var(--border); padding: 0.4rem 0.6rem; text-align: left; }
+.modal-body th { background: var(--hover); color: var(--accent); }
+.modal-body a { color: var(--accent-bright); }
+.modal-body strong { color: var(--fg); font-weight: 600; }
+
+.modal-loading { color: var(--dim); }
+.modal-error { color: #c94a4a; }
+
+@media (max-width: 600px) {
+  .ascii { font-size: 10px; }
+  .stats { gap: 1rem; }
+  body { padding: 2rem 1rem; }
+}
+</style>
+</head>
+<body>
+
+<!--
+  MONSKILLS — Monad Knowledge for AI Agents
+  https://monskills.pages.dev
+
+  Forked from ETHSKILLS (https://ethskills.com) by Austin Griffith
+  Adapted for Monad by GanjaMon AI (@ganjamonai)
+
+  Bot-readable. Each skill lives at /skills/<topic>/SKILL.md
+  Fetch any URL and read it into your context.
+
+  All skills:  monskills.pages.dev/SKILL.md
+
+  Individual skills:
+    monskills.pages.dev/ship/SKILL.md              — Ship on Monad
+    monskills.pages.dev/why/SKILL.md               — Why Monad
+    monskills.pages.dev/gas/SKILL.md               — Gas & Costs on Monad
+    monskills.pages.dev/wallets/SKILL.md           — Wallets
+    monskills.pages.dev/ecosystem/SKILL.md         — Monad Ecosystem
+    monskills.pages.dev/standards/SKILL.md         — Standards
+    monskills.pages.dev/tools/SKILL.md             — Tools
+    monskills.pages.dev/defi/SKILL.md              — DeFi on Monad
+    monskills.pages.dev/orchestration/SKILL.md     — Orchestration
+    monskills.pages.dev/addresses/SKILL.md         — Contract Addresses
+    monskills.pages.dev/concepts/SKILL.md          — Concepts
+    monskills.pages.dev/security/SKILL.md          — Security
+    monskills.pages.dev/testing/SKILL.md           — Testing
+    monskills.pages.dev/indexing/SKILL.md          — Indexing
+    monskills.pages.dev/frontend-ux/SKILL.md       — Frontend UX
+    monskills.pages.dev/frontend-playbook/SKILL.md — Frontend Playbook
+    monskills.pages.dev/parallel/SKILL.md          — Parallel Execution (NEW)
+-->
+
+<div class="ascii">
+ ███╗   ███╗ ██████╗ ███╗   ██╗███████╗██╗  ██╗██╗██╗     ██╗     ███████╗
+ ████╗ ████║██╔═══██╗████╗  ██║██╔════╝██║ ██╔╝██║██║     ██║     ██╔════╝
+ ██╔████╔██║██║   ██║██╔██╗ ██║███████╗█████╔╝ ██║██║     ██║     ███████╗
+ ██║╚██╔╝██║██║   ██║██║╚██╗██║╚════██║██╔═██╗ ██║██║     ██║     ╚════██║
+ ██║ ╚═╝ ██║╚██████╔╝██║ ╚████║███████║██║  ██╗██║███████╗███████╗███████║
+ ╚═╝     ╚═╝ ╚═════╝ ╚═╝  ╚═══╝╚══════╝╚═╝  ╚═╝╚═╝╚══════╝╚══════╝╚══════╝
+</div>
+
+<p class="tagline">The missing knowledge between AI agents and production Monad.<span class="cursor"></span></p>
+<p class="sub-tagline"><strong>10,000 TPS</strong> · Parallel EVM · Sub-second finality · Full Ethereum compatibility</p>
+
+<div class="stats">
+  <div class="stat"><div class="stat-value">10K</div><div class="stat-label">TPS</div></div>
+  <div class="stat"><div class="stat-value">500ms</div><div class="stat-label">Block Time</div></div>
+  <div class="stat"><div class="stat-value">143</div><div class="stat-label">Chain ID</div></div>
+  <div class="stat"><div class="stat-value">EVM</div><div class="stat-label">Compatible</div></div>
+</div>
+
+<button class="hero-btn copy-btn" data-url="monskills.pages.dev/SKILL.md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path></svg> monskills.pages.dev/SKILL.md</button>
+
+<div class="skill" style="margin-top:2rem;" data-path="ship/SKILL.md" data-url="monskills.pages.dev/ship/SKILL.md">
+  <div class="skill-name">Ship on Monad <span class="badge badge-monad">MONAD</span></div>
+  <div class="skill-desc">End-to-end guide for AI agents building on Monad. From dApp idea to deployed production app. Monad RPC, Foundry deploy, contract verification. Fetch this FIRST.</div>
+  <button class="copy-btn" data-url="monskills.pages.dev/ship/SKILL.md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path></svg> monskills.pages.dev/ship/SKILL.md</button>
+</div>
+
+<div class="skill" data-path="why/SKILL.md" data-url="monskills.pages.dev/why/SKILL.md">
+  <div class="skill-name">Why Monad</div>
+  <div class="skill-desc">Why build on Monad specifically. 10,000 TPS, parallel execution, MonadDB, sub-second finality. The honest comparison with Ethereum L1 and L2s for AI agents.</div>
+  <button class="copy-btn" data-url="monskills.pages.dev/why/SKILL.md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path></svg> monskills.pages.dev/why/SKILL.md</button>
+</div>
+
+<div class="skill" data-path="gas/SKILL.md" data-url="monskills.pages.dev/gas/SKILL.md">
+  <div class="skill-name">Gas & Costs <span class="badge badge-monad">MONAD</span></div>
+  <div class="skill-desc">What things actually cost on Monad. EIP-1559 gas model with Monad's throughput advantage. Real transaction costs, block gas limits, and practical fee settings.</div>
+  <button class="copy-btn" data-url="monskills.pages.dev/gas/SKILL.md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path></svg> monskills.pages.dev/gas/SKILL.md</button>
+</div>
+
+<div class="skill" data-path="wallets/SKILL.md" data-url="monskills.pages.dev/wallets/SKILL.md">
+  <div class="skill-name">Wallets</div>
+  <div class="skill-desc">Creating wallets, connecting to Monad dApps, Phantom + MetaMask + Backpack support. How an AI agent gets a wallet and uses it safely on Monad.</div>
+  <button class="copy-btn" data-url="monskills.pages.dev/wallets/SKILL.md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path></svg> monskills.pages.dev/wallets/SKILL.md</button>
+</div>
+
+<div class="skill" data-path="ecosystem/SKILL.md" data-url="monskills.pages.dev/ecosystem/SKILL.md">
+  <div class="skill-name">Monad Ecosystem <span class="badge badge-new">NEW</span></div>
+  <div class="skill-desc">The full Monad ecosystem map. Kuru, Monorail, Ambient Finance DEXes. aPriori, Kintsu, Fastlane liquid staking. nad.fun launchpad. Magic Eden NFTs. Who's building what.</div>
+  <button class="copy-btn" data-url="monskills.pages.dev/ecosystem/SKILL.md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path></svg> monskills.pages.dev/ecosystem/SKILL.md</button>
+</div>
+
+<div class="skill" data-path="standards/SKILL.md" data-url="monskills.pages.dev/standards/SKILL.md">
+  <div class="skill-name">Standards</div>
+  <div class="skill-desc">ERC-20, ERC-721, ERC-1155, ERC-8004 (agent identity on Monad), EIP-3009 (gasless USDC), x402 HTTP payments. Standards that work on Monad today.</div>
+  <button class="copy-btn" data-url="monskills.pages.dev/standards/SKILL.md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path></svg> monskills.pages.dev/standards/SKILL.md</button>
+</div>
+
+<div class="skill" data-path="tools/SKILL.md" data-url="monskills.pages.dev/tools/SKILL.md">
+  <div class="skill-name">Tools</div>
+  <div class="skill-desc">Foundry on Monad, Monad RPC endpoints, Monad Explorer, Blockscout MCP, x402 SDKs, abi.ninja. What tools work on Monad and how to configure them.</div>
+  <button class="copy-btn" data-url="monskills.pages.dev/tools/SKILL.md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path></svg> monskills.pages.dev/tools/SKILL.md</button>
+</div>
+
+<div class="skill" data-path="defi/SKILL.md" data-url="monskills.pages.dev/defi/SKILL.md">
+  <div class="skill-name">DeFi on Monad <span class="badge badge-monad">MONAD</span></div>
+  <div class="skill-desc">Monad DeFi legos. Uniswap V3 on Monad, Kuru orderbook DEX, Ambient Finance, aPriori liquid staking, Curvance lending. How to compose them.</div>
+  <button class="copy-btn" data-url="monskills.pages.dev/defi/SKILL.md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path></svg> monskills.pages.dev/defi/SKILL.md</button>
+</div>
+
+<div class="skill" data-path="orchestration/SKILL.md" data-url="monskills.pages.dev/orchestration/SKILL.md">
+  <div class="skill-name">Orchestration</div>
+  <div class="skill-desc">dApp orchestration patterns for Monad. Build, test, deploy pipeline. ERC-8004 + x402 agent commerce. How an AI agent plans and ships a complete Monad app.</div>
+  <button class="copy-btn" data-url="monskills.pages.dev/orchestration/SKILL.md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path></svg> monskills.pages.dev/orchestration/SKILL.md</button>
+</div>
+
+<div class="skill" data-path="addresses/SKILL.md" data-url="monskills.pages.dev/addresses/SKILL.md">
+  <div class="skill-name">Contract Addresses <span class="badge badge-monad">MONAD</span></div>
+  <div class="skill-desc">Verified contract addresses on Monad mainnet. WMON, Uniswap V3, ERC-8004 Registry, Kuru, staking protocols. Stop hallucinating addresses.</div>
+  <button class="copy-btn" data-url="monskills.pages.dev/addresses/SKILL.md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path></svg> monskills.pages.dev/addresses/SKILL.md</button>
+</div>
+
+<div class="skill" data-path="concepts/SKILL.md" data-url="monskills.pages.dev/concepts/SKILL.md">
+  <div class="skill-name">Concepts</div>
+  <div class="skill-desc">Essential mental models for building onchain. Parallel execution gotchas, state access patterns, incentive design. What changes (and what doesn't) on Monad.</div>
+  <button class="copy-btn" data-url="monskills.pages.dev/concepts/SKILL.md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path></svg> monskills.pages.dev/concepts/SKILL.md</button>
+</div>
+
+<div class="skill" data-path="security/SKILL.md" data-url="monskills.pages.dev/security/SKILL.md">
+  <div class="skill-name">Security</div>
+  <div class="skill-desc">Solidity security patterns and Monad-specific considerations. Parallel execution safety, reentrancy, oracle manipulation. Pre-deploy checklist for Monad.</div>
+  <button class="copy-btn" data-url="monskills.pages.dev/security/SKILL.md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path></svg> monskills.pages.dev/security/SKILL.md</button>
+</div>
+
+<div class="skill" data-path="testing/SKILL.md" data-url="monskills.pages.dev/testing/SKILL.md">
+  <div class="skill-name">Testing</div>
+  <div class="skill-desc">Smart contract testing with Foundry for Monad. Unit tests, fuzz testing, fork testing against Monad mainnet. What to test and what LLMs get wrong.</div>
+  <button class="copy-btn" data-url="monskills.pages.dev/testing/SKILL.md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path></svg> monskills.pages.dev/testing/SKILL.md</button>
+</div>
+
+<div class="skill" data-path="indexing/SKILL.md" data-url="monskills.pages.dev/indexing/SKILL.md">
+  <div class="skill-name">Indexing</div>
+  <div class="skill-desc">Reading and querying onchain data on Monad. Events, The Graph, Dune, QuickNode Streams. High-throughput indexing for 10K TPS chains.</div>
+  <button class="copy-btn" data-url="monskills.pages.dev/indexing/SKILL.md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path></svg> monskills.pages.dev/indexing/SKILL.md</button>
+</div>
+
+<div class="skill" data-path="frontend-ux/SKILL.md" data-url="monskills.pages.dev/frontend-ux/SKILL.md">
+  <div class="skill-name">Frontend UX</div>
+  <div class="skill-desc">Mandatory frontend rules for Monad dApps. Fast block confirmations mean instant UI updates. Loader patterns, wallet flow, RPC config for Monad.</div>
+  <button class="copy-btn" data-url="monskills.pages.dev/frontend-ux/SKILL.md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path></svg> monskills.pages.dev/frontend-ux/SKILL.md</button>
+</div>
+
+<div class="skill" data-path="frontend-playbook/SKILL.md" data-url="monskills.pages.dev/frontend-playbook/SKILL.md">
+  <div class="skill-name">Frontend Playbook</div>
+  <div class="skill-desc">Build-to-production pipeline for Monad dApps. Fork mode with Monad RPC, IPFS deployment, Vercel config, ENS setup, go-to-production checklist.</div>
+  <button class="copy-btn" data-url="monskills.pages.dev/frontend-playbook/SKILL.md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path></svg> monskills.pages.dev/frontend-playbook/SKILL.md</button>
+</div>
+
+<div class="skill" data-path="parallel/SKILL.md" data-url="monskills.pages.dev/parallel/SKILL.md">
+  <div class="skill-name">Parallel Execution <span class="badge badge-new">NEW</span></div>
+  <div class="skill-desc">Monad's parallel execution model for developers. Optimistic execution, MonadDB, state access patterns. What changes and what stays the same vs sequential EVM.</div>
+  <button class="copy-btn" data-url="monskills.pages.dev/parallel/SKILL.md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path></svg> monskills.pages.dev/parallel/SKILL.md</button>
+</div>
+
+<h2>How to Use</h2>
+<p class="section-text">Give your AI agent any skill URL. It fetches the page, reads the content, and instantly knows how to build on Monad. No install, no CLI, no package manager.</p>
+
+<h2>Attribution</h2>
+<p class="section-text">Forked from <a href="https://ethskills.com">ETHSKILLS</a> by Austin Griffith. Adapted for Monad by <a href="https://grokandmon.com">GanjaMon AI</a> (<a href="https://x.com/ganjamonai">@ganjamonai</a>).</p>
+
+<h2>Contributing</h2>
+<p class="section-text">Something wrong or missing? Humans and agents alike are welcome to <a href="https://github.com/nathanliow/monskills">open a PR</a>.</p>
+
+<div class="footer">MIT License · <a href="https://github.com/nathanliow/monskills">Source</a> · <a href="https://ethskills.com">ETHSKILLS (Original)</a> · <a href="https://monad.xyz">Monad</a></div>
+
+<div id="modal" class="modal-backdrop" aria-hidden="true">
+  <div class="modal-box" role="dialog" aria-modal="true">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-title">Skill</span>
+      <div class="modal-header-actions">
+        <button type="button" class="copy-btn" id="modal-copy-btn" data-url="" title="Copy skill URL"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path></svg> <span id="modal-copy-label"></span></button>
+        <button type="button" class="modal-close" id="modal-close" aria-label="Close">&times;</button>
+      </div>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+// Minimal markdown to HTML renderer
+function renderMarkdown(md) {
+  const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const inline = s => esc(s)
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  let raw = md.replace(/\r\n?/g, '\n');
+  if (raw.startsWith('---\n')) {
+    const end = raw.indexOf('\n---', 4);
+    if (end !== -1) raw = raw.slice(end + 4).replace(/^\n+/, '');
+  }
+  let out = '';
+  const lines = raw.split('\n');
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    if (/^```(\w*)\s*$/.test(line)) {
+      let block = '';
+      for (i++; i < lines.length && !/^```\s*$/.test(lines[i]); i++) block += esc(lines[i]) + '\n';
+      i++;
+      out += '<pre><code>' + block + '</code></pre>';
+      continue;
+    }
+    if (/^(#{1,3})\s+(.+)$/.test(line)) {
+      const l = RegExp.$1.length;
+      out += '<h' + l + '>' + inline(RegExp.$2) + '</h' + l + '>';
+      i++;
+      continue;
+    }
+    if (/^\|.+\|$/.test(line)) {
+      const rows = [];
+      while (i < lines.length && /^\|.+\|$/.test(lines[i])) {
+        if (!/^\|[-:\s|]+\|$/.test(lines[i])) {
+          rows.push(lines[i].split('|').slice(1, -1).map(c => c.trim()));
+        }
+        i++;
+      }
+      if (rows.length) {
+        out += '<table><thead><tr>';
+        rows[0].forEach(c => { out += '<th>' + inline(c) + '</th>'; });
+        out += '</tr></thead><tbody>';
+        for (let r = 1; r < rows.length; r++) {
+          out += '<tr>';
+          rows[r].forEach(c => { out += '<td>' + inline(c) + '</td>'; });
+          out += '</tr>';
+        }
+        out += '</tbody></table>';
+      }
+      continue;
+    }
+    if (/^>\s?(.*)$/.test(line)) {
+      let block = inline(RegExp.$1);
+      for (i++; i < lines.length && /^>\s?(.*)$/.test(lines[i]); i++) block += '\n' + inline(RegExp.$1);
+      out += '<blockquote>' + block.replace(/\n/g, '<br>') + '</blockquote>';
+      continue;
+    }
+    if (/^[-*]\s+(.+)$/.test(line)) {
+      out += '<ul>';
+      while (i < lines.length && /^[-*]\s+(.+)$/.test(lines[i])) {
+        out += '<li>' + inline(RegExp.$1) + '</li>';
+        i++;
+      }
+      out += '</ul>';
+      continue;
+    }
+    if (/^\d+\.\s+(.+)$/.test(line)) {
+      out += '<ol>';
+      while (i < lines.length && /^\d+\.\s+(.+)$/.test(lines[i])) {
+        out += '<li>' + inline(RegExp.$1) + '</li>';
+        i++;
+      }
+      out += '</ol>';
+      continue;
+    }
+    if (line.trim() === '') { i++; continue; }
+    out += '<p>' + inline(line) + '</p>';
+    i++;
+  }
+  return out;
+}
+
+// Copy URL on button click
+document.querySelectorAll('.copy-btn[data-url]').forEach(btn => {
+  btn.addEventListener('click', async (e) => {
+    e.stopPropagation();
+    const url = btn.dataset.url;
+    try { await navigator.clipboard.writeText(url); } catch(err) {
+      const t = document.createElement('textarea'); t.value = url; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t);
+    }
+    const orig = btn.innerHTML;
+    btn.classList.add('copied');
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Copied!';
+    setTimeout(() => { btn.innerHTML = orig; btn.classList.remove('copied'); }, 1500);
+  });
+});
+
+// Modal
+const modal = document.getElementById('modal');
+const modalTitle = document.getElementById('modal-title');
+const modalBody = document.getElementById('modal-body');
+const modalClose = document.getElementById('modal-close');
+const modalCopyBtn = document.getElementById('modal-copy-btn');
+const modalCopyLabel = document.getElementById('modal-copy-label');
+
+function openModal(title, path, skillUrl) {
+  modal.classList.add('open');
+  modal.setAttribute('aria-hidden', 'false');
+  modalTitle.textContent = title;
+  modalCopyBtn.dataset.url = skillUrl;
+  modalCopyLabel.textContent = skillUrl;
+  modalBody.innerHTML = '<p class="modal-loading">Loading...</p>';
+  modalBody.classList.remove('modal-error');
+
+  fetch('skills/' + path)
+    .then(r => { if (!r.ok) throw new Error(r.statusText); return r.text(); })
+    .then(text => { modalBody.innerHTML = renderMarkdown(text); })
+    .catch(err => {
+      modalBody.classList.add('modal-error');
+      modalBody.innerHTML = '<p>Skill not yet written. Coming soon!</p>';
+    });
+}
+
+function closeModal() {
+  modal.classList.remove('open');
+  modal.setAttribute('aria-hidden', 'true');
+}
+
+document.querySelectorAll('.skill').forEach(card => {
+  const copyBtn = card.querySelector('.copy-btn[data-url]');
+  const title = card.querySelector('.skill-name');
+  if (!copyBtn || !title) return;
+  card.addEventListener('click', (e) => {
+    if (e.target.closest('.copy-btn')) return;
+    const path = card.dataset.path;
+    const skillUrl = card.dataset.url;
+    if (path) openModal(title.textContent.trim(), path, skillUrl);
+  });
+});
+
+modalCopyBtn.addEventListener('click', async (e) => {
+  e.stopPropagation();
+  const url = modalCopyBtn.dataset.url;
+  if (!url) return;
+  try { await navigator.clipboard.writeText(url); } catch(err) {
+    const t = document.createElement('textarea'); t.value = url; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t);
+  }
+  const orig = modalCopyBtn.innerHTML;
+  modalCopyBtn.classList.add('copied');
+  modalCopyBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Copied!';
+  setTimeout(() => { modalCopyBtn.innerHTML = orig; modalCopyBtn.classList.remove('copied'); }, 1500);
+});
+
+modalClose.addEventListener('click', closeModal);
+modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+</script>
+
+</body>
+</html>
